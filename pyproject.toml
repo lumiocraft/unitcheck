@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumio-unitlint"
+version = "1.0.0"
+description = "Static linter and hardening scorer for systemd unit files. Zero dependencies"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Lumio"}]
+keywords = ["systemd", "linux", "lint", "hardening", "security", "devops"]
+
+[project.urls]
+Homepage = "https://github.com/lumiocraft/lumio-unitlint"
+
+[project.scripts]
+unitlint = "unitlint:main"
+
+[tool.setuptools]
+py-modules = ["unitlint"]

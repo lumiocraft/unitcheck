@@ -1,0 +1,31 @@
+[1mexamples/api.service[0m
+  hardening  [31m....................[0m  0/100  grade F
+  [31mERROR[0m [90mline 6  [0m executable path must be absolute: node
+      [90mfix: use the full path, e.g. /usr/bin/node[0m
+  [31mERROR[0m [90mline 11 [0m unknown directive RestartSecs in [Service]; systemd ignores it
+      [90mfix: did you mean RestartSec?[0m
+  [33mWARN [0m [90m        [0m no User= or DynamicUser=: service runs as root
+      [90mfix: User=<service-account> or DynamicUser=yes[0m
+  [33mWARN [0m [90mline 7  [0m secret in Environment= is world-readable via systemctl show
+      [90mfix: use EnvironmentFile= (mode 0600) or LoadCredential=[0m
+  [33mWARN [0m [90mline 9  [0m MemoryLimit is deprecated: cgroup v1 name, superseded by the unified hierarchy directive
+      [90mfix: use MemoryMax[0m
+  [33mWARN [0m [90mline 12 [0m StartLimitBurst in [Service]: belongs in [Unit] on systemd 229+
+      [90mfix: use [Unit] StartLimitBurst[0m
+  [33mWARN [0m [90mline 15 [0m WantedBy=multi-user.targett is not a unit name
+      [90mfix: did you mean multi-user.target?[0m
+  [90mINFO [0m [90m        [0m After=network.target does not wait for connectivity
+      [90mfix: if the service needs the network at start: After=network-online.target and Wants=network-online.target[0m
+  [90mINFO [0m [90m        [0m Restart=always without RestartSec= can spin on a crash loop (default 100ms)
+      [90mfix: RestartSec=5[0m
+
+  [1madd to [Service] (biggest gains first):[0m
+    [33m +8[0m  NoNewPrivileges=yes
+    [33m +8[0m  ProtectSystem=strict (or full) and ReadWritePaths= for what must be writable
+    [33m +8[0m  SystemCallFilter=@system-service and SystemCallErrorNumber=EPERM
+    [33m +6[0m  ProtectHome=yes (read-only or tmpfs also count)
+    [33m +6[0m  PrivateTmp=yes
+    [33m +6[0m  PrivateDevices=yes
+    [33m +6[0m  RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+    [33m +6[0m  CapabilityBoundingSet= (empty) or only the capabilities you need
+[90m    ... and 15 more (--json for all)[0m

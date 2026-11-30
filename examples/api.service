@@ -1,0 +1,15 @@
+[Unit]
+Description=Example API
+After=network.target
+
+[Service]
+ExecStart=node /srv/api/server.js
+Environment=DB_PASSWORD=hunter2
+Environment=NODE_ENV=production
+MemoryLimit=512M
+Restart=always
+RestartSecs=5
+StartLimitBurst=5
+
+[Install]
+WantedBy=multi-user.targett
