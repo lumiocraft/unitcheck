@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 SEV_ORDER = {"info": 0, "warn": 1, "error": 2}
 
 KNOWN = {

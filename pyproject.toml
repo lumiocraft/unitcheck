@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lumio-unitcheck"
-version = "1.0.1"
+version = "1.1.0"
 description = "Static linter and hardening scorer for systemd unit files. Zero dependencies"
 readme = "README.md"
 license = {text = "MIT"}
