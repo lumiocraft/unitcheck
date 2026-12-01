@@ -17,9 +17,9 @@ curl -LO https://github.com/lumiocraft/lumio-unitlint/releases/latest/download/l
 ![unitlint demo](docs/demo.gif)
 
 [![CI](https://github.com/lumiocraft/lumio-unitlint/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-unitlint/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-unitlint)](https://github.com/lumiocraft/lumio-unitlint/releases)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-unitlint?color=d97706)](https://github.com/lumiocraft/lumio-unitlint/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
 ## Why unitlint
 
