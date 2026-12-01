@@ -1,4 +1,4 @@
-# lumio-unitcheck
+# unitcheck
 
 **Static linter and hardening scorer for systemd unit files. Zero dependencies.**
 
@@ -8,16 +8,16 @@ hardening from 0 to 100 with the exact directives to add. Runs anywhere Python d
 files that are not installed, so it fits a pre-commit hook or CI job.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/lumio-unitcheck.pyz && chmod +x lumio-unitcheck.pyz
-./lumio-unitcheck.pyz /etc/systemd/system/myapp.service   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/unitcheck/releases/latest/download/unitcheck.pyz && chmod +x unitcheck.pyz
+./unitcheck.pyz /etc/systemd/system/myapp.service   # needs only Python 3.9+
 ```
 
 ![unitcheck on a broken unit](docs/broken.png)
 
 ![unitcheck demo](docs/demo.gif)
 
-[![CI](https://github.com/lumiocraft/lumio-unitcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-unitcheck/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-unitcheck?color=d97706)](https://github.com/lumiocraft/lumio-unitcheck/releases)
+[![CI](https://github.com/lumiocraft/unitcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/unitcheck/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/unitcheck?color=d97706)](https://github.com/lumiocraft/unitcheck/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
@@ -29,7 +29,7 @@ the wrong section does nothing and nobody tells you. `systemd-analyze security` 
 and a loaded unit. `systemd-analyze verify` checks syntax but not hardening. unitcheck does both
 statically.
 
-| | systemd-analyze verify | systemd-analyze security | lumio-unitcheck |
+| | systemd-analyze verify | systemd-analyze security | unitcheck |
 |---|---|---|---|
 | Needs systemd installed | yes | yes, and a loaded unit | no (macOS, CI, containers) |
 | Typo and wrong-section detection | partial | no | yes, with "did you mean" |
@@ -44,14 +44,14 @@ numbers `systemd-analyze security` reports. Use both: this one in CI, that one o
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/lumio-unitcheck.pyz
-chmod +x lumio-unitcheck.pyz
+curl -LO https://github.com/lumiocraft/unitcheck/releases/latest/download/unitcheck.pyz
+chmod +x unitcheck.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/unitcheck/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 

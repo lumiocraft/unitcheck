@@ -26,5 +26,5 @@ jobs:
         run: |
           mkdir -p build/app
           cp unitcheck.py build/app/__main__.py
-          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-unitcheck.pyz
-          python lumio-unitcheck.pyz --version
+          python -m zipapp build/app -p "/usr/bin/env python3" -o unitcheck.pyz
+          python unitcheck.pyz --version

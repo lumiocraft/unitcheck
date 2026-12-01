@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lumio-unitcheck"
+name = "unitcheck"
 version = "1.1.0"
 description = "Static linter and hardening scorer for systemd unit files. Zero dependencies"
 readme = "README.md"
@@ -13,7 +13,7 @@ authors = [{name = "Lumio"}]
 keywords = ["systemd", "linux", "lint", "hardening", "security", "devops"]
 
 [project.urls]
-Homepage = "https://github.com/lumiocraft/lumio-unitcheck"
+Homepage = "https://github.com/lumiocraft/unitcheck"
 
 [project.scripts]
 unitcheck = "unitcheck:main"

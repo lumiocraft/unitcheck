@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-unitcheck: static linter and hardening scorer for systemd unit files.
+"""unitcheck: static linter and hardening scorer for systemd unit files.
 
 Zero dependencies (Python 3.9+ stdlib). Works on any OS, in CI, on unit files that are not
 installed: no systemd, no running unit. Reports correctness problems (typos, wrong
