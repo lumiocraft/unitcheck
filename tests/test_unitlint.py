@@ -144,6 +144,18 @@ class TestCli(unittest.TestCase):
         self.assertEqual(self.run_cli(["--no-color", "--fail-on", "warn", good])[0], 0)
         self.assertEqual(unitlint.main(["/nonexistent/x.service"]), 2)
 
+    def test_min_score_range(self):
+        _, good = self.write(GOOD)
+        for bad in ("--min-score=-1", "--min-score=101"):
+            self.assertEqual(self.run_cli(["--no-color", bad, good])[0], 2)
+        self.assertEqual(self.run_cli(["--no-color", "--min-score", "0", good])[0], 0)
+        self.assertEqual(self.run_cli(["--no-color", "--min-score", "100", good])[0], 1)
+
+    def test_json_is_always_a_list(self):
+        _, good = self.write(GOOD)
+        rc, out = self.run_cli(["--json", good])
+        self.assertIsInstance(json.loads(out), list)
+
     def test_directory_scan_and_json(self):
         d, _ = self.write(GOOD)
         with open(os.path.join(d, "b.timer"), "w") as fh:

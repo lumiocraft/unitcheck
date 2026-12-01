@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SEV_ORDER = {"info": 0, "warn": 1, "error": 2}
 
 KNOWN = {
@@ -412,6 +412,9 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    if args.min_score is not None and not 0 <= args.min_score <= 100:
+        print("unitlint: --min-score must be between 0 and 100", file=sys.stderr)
+        return 2
     results = []
     for path in collect(args.paths):
         try:

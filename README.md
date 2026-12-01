@@ -84,7 +84,9 @@ repos:
 ```
 
 Exit codes: `0` clean, `1` findings at or above `--fail-on` or a score below `--min-score`, `2`
-unreadable input.
+unreadable input or an invalid argument (`--min-score` outside 0-100).
+
+`--json` always prints a JSON list with one object per unit file, even for a single file.
 
 ## What it checks
 
