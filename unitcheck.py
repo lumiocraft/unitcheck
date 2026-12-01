@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-unitlint: static linter and hardening scorer for systemd unit files.
+"""lumio-unitcheck: static linter and hardening scorer for systemd unit files.
 
 Zero dependencies (Python 3.9+ stdlib). Works on any OS, in CI, on unit files that are not
 installed: no systemd, no running unit. Reports correctness problems (typos, wrong
@@ -399,8 +399,8 @@ def collect(paths):
 
 
 def build_parser():
-    a = argparse.ArgumentParser(prog="unitlint", description="Static linter and hardening scorer for systemd unit files. Zero dependencies.")
-    a.add_argument("--version", action="version", version="unitlint " + VERSION)
+    a = argparse.ArgumentParser(prog="unitcheck", description="Static linter and hardening scorer for systemd unit files. Zero dependencies.")
+    a.add_argument("--version", action="version", version="unitcheck " + VERSION)
     a.add_argument("paths", nargs="+", help="unit files or directories (use - for stdin)")
     a.add_argument("--min-score", type=int, help="exit 1 if any service's hardening score is below this")
     a.add_argument("--fail-on", choices=["error", "warn", "info"], default="error", help="lowest finding severity that fails the run (default error)")
@@ -413,7 +413,7 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.min_score is not None and not 0 <= args.min_score <= 100:
-        print("unitlint: --min-score must be between 0 and 100", file=sys.stderr)
+        print("unitcheck: --min-score must be between 0 and 100", file=sys.stderr)
         return 2
     results = []
     for path in collect(args.paths):
@@ -425,16 +425,16 @@ def main(argv=None):
                     text = fh.read()
                 name = path
         except OSError as exc:
-            print("unitlint: %s" % exc, file=sys.stderr)
+            print("unitcheck: %s" % exc, file=sys.stderr)
             return 2
         results.append(lint_text(text, name))
     if not results:
-        print("unitlint: no unit files found", file=sys.stderr)
+        print("unitcheck: no unit files found", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(results, indent=2))
     else:
-        pal = Palette(args.color and (sys.stdout.isatty() or os.environ.get("UNITLINT_FORCE_COLOR") == "1"))
+        pal = Palette(args.color and (sys.stdout.isatty() or os.environ.get("UNITCHECK_FORCE_COLOR") == "1"))
         print("\n\n".join(render(r, pal, not args.no_fix) for r in results))
     threshold = SEV_ORDER[args.fail_on]
     failed = any(SEV_ORDER[f["severity"]] >= threshold for r in results for f in r["findings"])

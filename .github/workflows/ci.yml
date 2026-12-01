@@ -15,16 +15,16 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile
-        run: python -m py_compile unitlint.py scripts/make_demo.py tests/test_unitlint.py
+        run: python -m py_compile unitcheck.py scripts/make_demo.py tests/test_unitcheck.py
       - name: Tests
         run: python -m unittest discover -s tests -v
       - name: Offline smoke
         run: |
-          python unitlint.py --version
-          python -c "import unitlint; print(unitlint.lint_text('[Service]\\nExecStart=/bin/true\\n')['score'])"
+          python unitcheck.py --version
+          python -c "import unitcheck; print(unitcheck.lint_text('[Service]\\nExecStart=/bin/true\\n')['score'])"
       - name: Build single-file pyz
         run: |
           mkdir -p build/app
-          cp unitlint.py build/app/__main__.py
-          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-unitlint.pyz
-          python lumio-unitlint.pyz --version
+          cp unitcheck.py build/app/__main__.py
+          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-unitcheck.pyz
+          python lumio-unitcheck.pyz --version

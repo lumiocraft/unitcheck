@@ -1,4 +1,4 @@
-# lumio-unitlint
+# lumio-unitcheck
 
 **Static linter and hardening scorer for systemd unit files. Zero dependencies.**
 
@@ -8,28 +8,28 @@ hardening from 0 to 100 with the exact directives to add. Runs anywhere Python d
 files that are not installed, so it fits a pre-commit hook or CI job.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitlint/releases/latest/download/lumio-unitlint.pyz && chmod +x lumio-unitlint.pyz
-./lumio-unitlint.pyz /etc/systemd/system/myapp.service   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/lumio-unitcheck.pyz && chmod +x lumio-unitcheck.pyz
+./lumio-unitcheck.pyz /etc/systemd/system/myapp.service   # needs only Python 3.9+
 ```
 
-![unitlint on a broken unit](docs/broken.png)
+![unitcheck on a broken unit](docs/broken.png)
 
-![unitlint demo](docs/demo.gif)
+![unitcheck demo](docs/demo.gif)
 
-[![CI](https://github.com/lumiocraft/lumio-unitlint/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-unitlint/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-unitlint?color=d97706)](https://github.com/lumiocraft/lumio-unitlint/releases)
+[![CI](https://github.com/lumiocraft/lumio-unitcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-unitcheck/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-unitcheck?color=d97706)](https://github.com/lumiocraft/lumio-unitcheck/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
-## Why unitlint
+## Why unitcheck
 
 systemd ignores directives it does not recognise, so `RestartSecs=5` or a `StartLimitBurst` in
 the wrong section does nothing and nobody tells you. `systemd-analyze security` (part of
 [systemd](https://github.com/systemd/systemd), 17k+ stars) scores hardening but needs systemd
-and a loaded unit. `systemd-analyze verify` checks syntax but not hardening. unitlint does both
+and a loaded unit. `systemd-analyze verify` checks syntax but not hardening. unitcheck does both
 statically.
 
-| | systemd-analyze verify | systemd-analyze security | lumio-unitlint |
+| | systemd-analyze verify | systemd-analyze security | lumio-unitcheck |
 |---|---|---|---|
 | Needs systemd installed | yes | yes, and a loaded unit | no (macOS, CI, containers) |
 | Typo and wrong-section detection | partial | no | yes, with "did you mean" |
@@ -38,34 +38,34 @@ statically.
 | Secrets in `Environment=` | no | no | yes |
 | CI gates | exit code | partial | `--min-score`, `--fail-on` |
 
-The score is unitlint's own simple weighting of 23 directives (weights sum to 100), not the
+The score is unitcheck's own simple weighting of 23 directives (weights sum to 100), not the
 numbers `systemd-analyze security` reports. Use both: this one in CI, that one on the host.
 
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitlint/releases/latest/download/lumio-unitlint.pyz
-chmod +x lumio-unitlint.pyz
+curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/lumio-unitcheck.pyz
+chmod +x lumio-unitcheck.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-unitlint/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/lumio-unitcheck/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-Or copy `unitlint.py`. It is the whole program.
+Or copy `unitcheck.py`. It is the whole program.
 
 ## Usage
 
 ```sh
-unitlint myapp.service
-unitlint /etc/systemd/system            # every .service, .socket, .timer, .path under a directory
-unitlint myapp.service --json
-unitlint myapp.service --min-score 60   # CI: fail below a hardening score
-unitlint *.service --fail-on warn       # CI: fail on warnings too (default: errors only)
-cat myapp.service | unitlint -
+unitcheck myapp.service
+unitcheck /etc/systemd/system            # every .service, .socket, .timer, .path under a directory
+unitcheck myapp.service --json
+unitcheck myapp.service --min-score 60   # CI: fail below a hardening score
+unitcheck *.service --fail-on warn       # CI: fail on warnings too (default: errors only)
+cat myapp.service | unitcheck -
 ```
 
 ![a fully hardened unit](docs/hardened.png)
@@ -76,9 +76,9 @@ Pre-commit hook:
 repos:
   - repo: local
     hooks:
-      - id: unitlint
-        name: unitlint
-        entry: python3 unitlint.py --fail-on warn
+      - id: unitcheck
+        name: unitcheck
+        entry: python3 unitcheck.py --fail-on warn
         language: system
         files: '\.(service|socket|timer|path)$'
 ```
@@ -115,7 +115,7 @@ python3 -m unittest discover -s tests   # 23 tests, no network and no systemd ne
 python3 scripts/make_demo.py            # regenerate docs/*.txt captures
 ```
 
-`scripts/make_demo.py` runs real unitlint on `examples/api.service` (a deliberately broken
+`scripts/make_demo.py` runs real unitcheck on `examples/api.service` (a deliberately broken
 unit) and `examples/hardened.service`. The screenshots and GIF are renders of those captures.
 
 Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the

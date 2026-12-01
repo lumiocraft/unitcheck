@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import unitlint
+import unitcheck
 
 GOOD = """[Unit]
 Description=x
@@ -23,12 +23,12 @@ WantedBy=multi-user.target
 
 
 def rules(text, name="a.service"):
-    return {f["rule"] for f in unitlint.lint_text(text, name)["findings"]}
+    return {f["rule"] for f in unitcheck.lint_text(text, name)["findings"]}
 
 
 class TestParse(unittest.TestCase):
     def test_comments_continuations_and_sections(self):
-        sections, items = unitlint.parse_unit("# c\n[Service]\nExecStart=/bin/a \\\n  --x\n; semi\nUser=u\n")
+        sections, items = unitcheck.parse_unit("# c\n[Service]\nExecStart=/bin/a \\\n  --x\n; semi\nUser=u\n")
         self.assertEqual(sections["Service"]["ExecStart"][0][0], "/bin/a --x")
         self.assertEqual(sections["Service"]["User"][0][1], 6)
 
@@ -38,11 +38,11 @@ class TestParse(unittest.TestCase):
 
 class TestLint(unittest.TestCase):
     def test_clean_unit_has_no_findings(self):
-        self.assertEqual(unitlint.lint_text(GOOD)["findings"], [])
+        self.assertEqual(unitcheck.lint_text(GOOD)["findings"], [])
 
     def test_typo_gets_suggestion(self):
         text = GOOD.replace("Restart=on-failure", "Restart=on-failure\nRestartSecs=5")
-        f = [x for x in unitlint.lint_text(text)["findings"] if x["rule"] == "unknown-directive"][0]
+        f = [x for x in unitcheck.lint_text(text)["findings"] if x["rule"] == "unknown-directive"][0]
         self.assertIn("RestartSec", f["fix"])
 
     def test_wrong_section(self):
@@ -82,21 +82,21 @@ class TestLint(unittest.TestCase):
         self.assertIn("bad-time-value", rules(GOOD.replace("[Install]", "RestartSec=soon\n[Install]")))
 
     def test_unknown_section_suggestion(self):
-        f = [x for x in unitlint.lint_text(GOOD.replace("[Install]", "[Instal]"))["findings"] if x["rule"] == "unknown-section"]
+        f = [x for x in unitcheck.lint_text(GOOD.replace("[Install]", "[Instal]"))["findings"] if x["rule"] == "unknown-section"]
         self.assertEqual(len(f), 1)
 
     def test_timer_unit_skips_service_rules(self):
-        r = unitlint.lint_text("[Unit]\nDescription=t\n[Timer]\nOnCalendar=daily\n[Install]\nWantedBy=timers.target\n", "a.timer")
+        r = unitcheck.lint_text("[Unit]\nDescription=t\n[Timer]\nOnCalendar=daily\n[Install]\nWantedBy=timers.target\n", "a.timer")
         self.assertEqual(r["findings"], [])
         self.assertIsNone(r["score"])
 
 
 class TestHardening(unittest.TestCase):
     def test_weights_sum_to_100(self):
-        self.assertEqual(sum(w for _, _, w, _ in unitlint.HARDENING), 100)
+        self.assertEqual(sum(w for _, _, w, _ in unitcheck.HARDENING), 100)
 
     def test_bare_service_scores_low_hardened_scores_full(self):
-        bare = unitlint.lint_text(GOOD)
+        bare = unitcheck.lint_text(GOOD)
         self.assertLess(bare["score"], 20)
         full = GOOD.replace("[Install]", "\n".join([
             "NoNewPrivileges=yes", "ProtectSystem=strict", "ProtectHome=yes", "PrivateTmp=yes", "PrivateDevices=yes",
@@ -105,19 +105,19 @@ class TestHardening(unittest.TestCase):
             "RestrictRealtime=yes", "RestrictSUIDSGID=yes", "LockPersonality=yes", "MemoryDenyWriteExecute=yes",
             "SystemCallFilter=@system-service", "SystemCallArchitectures=native", "CapabilityBoundingSet=",
             "UMask=0077", "ProtectProc=invisible", "[Install]"]))
-        r = unitlint.lint_text(full)
+        r = unitcheck.lint_text(full)
         self.assertEqual(r["score"], 100)
         self.assertEqual(r["grade"], "A")
         self.assertEqual(r["missing"], [])
 
     def test_dynamic_user_counts_and_root_does_not(self):
         base = GOOD.replace("User=svc\n", "")
-        self.assertNotIn("UserOrDynamic", [m["directive"] for m in unitlint.lint_text(base.replace("[Install]", "DynamicUser=yes\n[Install]"))["missing"]])
+        self.assertNotIn("UserOrDynamic", [m["directive"] for m in unitcheck.lint_text(base.replace("[Install]", "DynamicUser=yes\n[Install]"))["missing"]])
         root = GOOD.replace("User=svc", "User=root")
-        self.assertIn("UserOrDynamic", [m["directive"] for m in unitlint.lint_text(root)["missing"]])
+        self.assertIn("UserOrDynamic", [m["directive"] for m in unitcheck.lint_text(root)["missing"]])
 
     def test_missing_sorted_by_weight(self):
-        w = [m["weight"] for m in unitlint.lint_text(GOOD)["missing"]]
+        w = [m["weight"] for m in unitcheck.lint_text(GOOD)["missing"]]
         self.assertEqual(w, sorted(w, reverse=True))
 
 
@@ -132,7 +132,7 @@ class TestCli(unittest.TestCase):
     def run_cli(self, argv):
         buf = io.StringIO()
         with redirect_stdout(buf):
-            rc = unitlint.main(argv)
+            rc = unitcheck.main(argv)
         return rc, buf.getvalue()
 
     def test_exit_codes(self):
@@ -142,7 +142,7 @@ class TestCli(unittest.TestCase):
         self.assertEqual(self.run_cli(["--no-color", bad])[0], 1)
         self.assertEqual(self.run_cli(["--no-color", "--min-score", "50", good])[0], 1)
         self.assertEqual(self.run_cli(["--no-color", "--fail-on", "warn", good])[0], 0)
-        self.assertEqual(unitlint.main(["/nonexistent/x.service"]), 2)
+        self.assertEqual(unitcheck.main(["/nonexistent/x.service"]), 2)
 
     def test_min_score_range(self):
         _, good = self.write(GOOD)
