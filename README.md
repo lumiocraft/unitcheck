@@ -111,7 +111,7 @@ systemd feature will not cause a false error.
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 23 tests, no network and no systemd needed
+python3 -m unittest discover -s tests   # 25 tests, no network and no systemd needed
 python3 scripts/make_demo.py            # regenerate docs/*.txt captures
 ```
 
